@@ -79,6 +79,20 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 .flags button.on { outline: 0; } .flags button { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); }
 .proto { background: none; color: var(--ink); opacity: 0.38; padding: 4px 0; }
 .proto { top: 72%; }
+/* ===== v4 ===== */
+/* 上に浮く案内の線: どの場所からも、全部の場所へ直接行ける。光の線の上に場所の点が並び、いまいる場所が金色に灯る */
+#rail { position: absolute; left: 0; right: 0; top: calc(70px + env(safe-area-inset-top)); z-index: 5; display: flex; justify-content: center; gap: clamp(8px, 2.6vw, 22px); padding: 0 10px; transition: opacity 0.6s, translate 0.6s; }
+#rail::before { content: ""; position: absolute; left: 6%; right: 6%; top: 5px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95) 14%, rgba(255, 255, 255, 0.95) 86%, transparent); box-shadow: 0 0 12px 1px rgba(255, 255, 255, 0.85); }
+#rail button { position: relative; display: grid; justify-items: center; gap: 8px; padding: 0 2px 8px; font: 600 8.5px var(--sans); letter-spacing: 0.2em; color: var(--sub); white-space: nowrap; text-shadow: 0 0 10px #fff, 0 0 3px #fff; transition: color 0.4s, scale 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
+#rail button i { display: block; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3), 0 0 14px 3px rgba(255, 255, 255, 0.9); transition: 0.4s; }
+#rail button.on { color: var(--ink); } #rail button.on i { background: #c9a46c; scale: 1.25; box-shadow: 0 0 0 4px rgba(201, 164, 108, 0.28), 0 0 20px 6px rgba(201, 164, 108, 0.95); }
+#rail button.to i { animation: railTo 0.7s ease-in-out infinite alternate; } @keyframes railTo { to { scale: 1.6; background: #c9a46c; box-shadow: 0 0 0 6px rgba(201, 164, 108, 0.2), 0 0 26px 9px rgba(201, 164, 108, 1); } }
+#rail button:active { scale: 0.88; } #rail.off { opacity: 0; pointer-events: none; translate: 0 -8px; } .frame.moving #rail { pointer-events: none; }
+.hint { top: calc(112px + env(safe-area-inset-top)); }
+/* 顔タイプの立体の上を、光の線がゆっくり走る(計測している雰囲気。数値や結果は出さない) */
+#scan { position: absolute; left: 20%; right: 20%; top: 21%; height: 36%; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.9s; } #gl.on + #scan { opacity: 1; }
+#scan::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent); box-shadow: 0 0 16px 2px rgba(255, 255, 255, 0.75); animation: scan 4.2s ease-in-out infinite; }
+@keyframes scan { 0%, 100% { top: 0; opacity: 0; } 12%, 88% { opacity: 1; } 50% { top: 100%; } }
 </style>
 </head>
 <body>
@@ -87,13 +101,14 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 <div class="frame" id="frame">
   <img class="m on" id="m0" src="s0.jpg" alt="">
   <img class="m" id="mS" alt=""><video class="m" id="m1" src="c1.mp4" poster="f1.jpg" muted playsinline preload="auto"></video>
-  <video class="m" id="m2" src="c2.mp4" poster="f2.jpg" muted playsinline preload="auto"></video>
-  <video class="m" id="m3" src="c3.mp4" poster="f3.jpg" muted playsinline preload="auto"></video>
-  <video class="m" id="m4" src="c4.mp4" poster="f4.jpg" muted playsinline preload="auto"></video>
-  <video class="m" id="m5" src="c5.mp4" poster="f5.jpg" muted playsinline preload="auto"></video><video class="m" id="m6" src="d3.mp4" poster="s1.jpg" muted playsinline preload="auto"></video><video class="m" id="m7" src="d4.mp4" poster="s1.jpg" muted playsinline preload="auto"></video><video class="m" id="m8" src="d5.mp4" poster="s1.jpg" muted playsinline preload="auto"></video><video class="m" id="rm1" src="rc1.mp4" muted playsinline preload="auto"></video><video class="m" id="rm2" src="rc2.mp4" muted playsinline preload="auto"></video><video class="m" id="rm3" src="rc3.mp4" muted playsinline preload="auto"></video><video class="m" id="rm4" src="rc4.mp4" muted playsinline preload="auto"></video><video class="m" id="rm5" src="rc5.mp4" muted playsinline preload="auto"></video><video class="m" id="rm6" src="rd3.mp4" muted playsinline preload="auto"></video><video class="m" id="rm7" src="rd4.mp4" muted playsinline preload="auto"></video><video class="m" id="rm8" src="rd5.mp4" muted playsinline preload="auto"></video>
+  <video class="m" id="m2" src="c2.mp4" poster="f2.jpg" muted playsinline preload="none"></video>
+  <video class="m" id="m3" src="c3.mp4" poster="f3.jpg" muted playsinline preload="none"></video>
+  <video class="m" id="m4" src="c4.mp4" poster="f4.jpg" muted playsinline preload="none"></video>
+  <video class="m" id="m5" src="c5.mp4" poster="f5.jpg" muted playsinline preload="none"></video><video class="m" id="m6" src="d3.mp4" poster="s1.jpg" muted playsinline preload="none"></video><video class="m" id="m7" src="d4.mp4" poster="s1.jpg" muted playsinline preload="none"></video><video class="m" id="m8" src="d5.mp4" poster="s1.jpg" muted playsinline preload="none"></video><video class="m" id="m9" src="e24.mp4" poster="s2.jpg" muted playsinline preload="none"></video><video class="m" id="m10" src="e25.mp4" poster="s2.jpg" muted playsinline preload="none"></video><video class="m" id="m11" src="e35.mp4" poster="s3.jpg" muted playsinline preload="none"></video><video class="m" id="rm1" src="rc1.mp4" muted playsinline preload="none"></video><video class="m" id="rm2" src="rc2.mp4" muted playsinline preload="none"></video><video class="m" id="rm3" src="rc3.mp4" muted playsinline preload="none"></video><video class="m" id="rm4" src="rc4.mp4" muted playsinline preload="none"></video><video class="m" id="rm5" src="rc5.mp4" muted playsinline preload="none"></video><video class="m" id="rm6" src="rd3.mp4" muted playsinline preload="none"></video><video class="m" id="rm7" src="rd4.mp4" muted playsinline preload="none"></video><video class="m" id="rm8" src="rd5.mp4" muted playsinline preload="none"></video>
+  <video class="m" id="rm9" src="re24.mp4" muted playsinline preload="none"></video><video class="m" id="rm10" src="re25.mp4" muted playsinline preload="none"></video><video class="m" id="rm11" src="re35.mp4" muted playsinline preload="none"></video>
   <video class="lp" id="lp" muted playsinline loop preload="none"></video>
 <div class="veil"></div>
-  <canvas id="gl"></canvas>
+  <canvas id="gl"></canvas><div id="scan"></div>
   <div class="top"><div class="logo"><img class="bd" src="logo.png" alt="APDL"><span>APDL<small>PERSONAL DESIGN LOGIC</small></span></div><div class="sp"></div>
     <div class="flags">
       <button class="on" aria-label="日本語"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#fff"/><circle cx="15" cy="15" r="7" fill="#bc002d"/></svg></button>
@@ -103,6 +118,7 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
   <img id="wm" src="logo.png" alt="">
   <div id="intro"></div>
   <div id="embL"><div id="emb"><img src="logo.png" alt="APDL"></div></div>
+  <div id="rail"></div>
   <div id="spots"></div>
   <div class="hint" id="hint"></div>
   <div class="dots" id="dots"></div>
@@ -123,7 +139,7 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
   // 場面(0 入口・1 店内全体・2〜5 各診断の場所)を、映像の「道」でつなぐ。店内全体(1)からは各場所へまっすぐ行く道がある(遠回りしない)。
   // 道を前向きに進む時は映像をそのまま流す／逆向きはコマを戻して見せる。指で引く= 映像が指について動く／タップ・印= その場所へ進む
   var N = SC.length, frame = document.getElementById("frame"), cap = document.getElementById("cap"), dots = document.getElementById("dots"), hint = document.getElementById("hint"), spots = document.getElementById("spots"), img0 = document.getElementById("m0");
-  var E = [{ a: 0, b: 1, id: "m1" }, { a: 1, b: 2, id: "m2" }, { a: 2, b: 3, id: "m3" }, { a: 3, b: 4, id: "m4" }, { a: 4, b: 5, id: "m5" }, { a: 1, b: 3, id: "m6" }, { a: 1, b: 4, id: "m7" }, { a: 1, b: 5, id: "m8" }];
+  var E = [{ a: 0, b: 1, id: "m1" }, { a: 1, b: 2, id: "m2" }, { a: 2, b: 3, id: "m3" }, { a: 3, b: 4, id: "m4" }, { a: 4, b: 5, id: "m5" }, { a: 1, b: 3, id: "m6" }, { a: 1, b: 4, id: "m7" }, { a: 1, b: 5, id: "m8" }, { a: 2, b: 4, id: "m9" }, { a: 2, b: 5, id: "m10" }, { a: 3, b: 5, id: "m11" }];
   E.forEach(function (e) { e.v = document.getElementById(e.id); e.r = document.getElementById("r" + e.id); });   // e.r= 戻る時に流す逆再生の映像
   var cur = 0, mode = "idle" /* idle | move | drag */, shown = img0, mv = null, playing = null, unlocked = false;
   SC.forEach(function (s, i) { var b = document.createElement("button"); b.setAttribute("aria-label", s.en); b.addEventListener("click", function () { buzz(); goTo(i); }); dots.appendChild(b); });
@@ -132,16 +148,21 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
   function backEdge(n) { var b = backOf(n); return b < 0 ? null : edge(b, n); }
   // いちばん近い道順(逆向きの道は少し遠い扱い= 前向きの映像を優先)
   function route(a, b) { var d = [], pv = [], i, r; for (i = 0; i < N; i++) d[i] = Infinity; d[a] = 0;
-    for (r = 0; r < N; r++) E.forEach(function (e) { if (d[e.a] + 1 < d[e.b]) { d[e.b] = d[e.a] + 1; pv[e.b] = { e: e, goal: 1, from: e.a }; } if (d[e.b] + 1.5 < d[e.a]) { d[e.a] = d[e.b] + 1.5; pv[e.a] = { e: e, goal: 0, from: e.b }; } });
+    for (r = 0; r < N; r++) E.forEach(function (e) { if (d[e.a] + 1 < d[e.b]) { d[e.b] = d[e.a] + 1; pv[e.b] = { e: e, goal: 1, from: e.a }; } if (d[e.b] + 1.05 < d[e.a]) { d[e.a] = d[e.b] + 1.05; pv[e.a] = { e: e, goal: 0, from: e.b }; } });
     var p = [], n = b; while (n !== a && pv[n]) { p.unshift(pv[n]); n = pv[n].from; } return p; }
   function dur(v) { return v.duration || 5.04; }
   function seek(v, t) { var tt = Math.min(dur(v) - 0.04, Math.max(0, t * dur(v))); if (!v.seeking && Math.abs(v.currentTime - tt) > 0.012) { try { v.currentTime = tt; } catch (e) {} } return tt; }
   function near(v, t) { return v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - Math.min(dur(v) - 0.04, t * dur(v))) < 0.25; }
   function showEl(el) { if (shown === el) return; var old = shown; shown = el; el.style.zIndex = 2; el.classList.add("on"); if (old) { old.style.zIndex = 1; setTimeout(function () { if (shown !== old) old.classList.remove("on"); }, 260); } }
   // 着いた場所から出る道の映像を、先に出だしの位置へ合わせておく(動き出しで待たせない)
-  function prep(n) { E.forEach(function (e) { if (e.v !== shown) { if (e.a === n) seek(e.v, 0); else if (e.b === n) seek(e.v, 1); } if (e.b === n && e.r !== shown && e.r.currentTime > 0.02) seek(e.r, 0); }); }
-  function paint() { var s = SC[cur]; [].forEach.call(dots.children, function (d, k) { d.classList.toggle("on", k === cur); }); hint.textContent = s.hint || "";
-    cap.innerHTML = '<div class="row">' + (s.n ? "<span>" + s.n + " / 04</span>" : "") + "<span>" + s.en + "</span>" + (s.ct ? '<span class="chip ' + s.chip + '">' + s.ct + "</span>" : "") + "</div><h2>" + s.h + "</h2><p>" + s.ja + '</p><div class="btns"><button class="go" id="go">' + s.go + " ›</button>" + (cur > 1 && cur < N - 1 ? '<button class="nx" id="nx">次へ ›</button>' : "") + (cur > 0 ? '<button class="nx" id="pv">' + (cur >= 2 ? "‹ 店内へ" : "‹ 戻る") + "</button>" : "") + "</div>";
+  // 映像は、いまいる場所から出る道の分だけ読む(全部を先に読むとスマホが重い)
+  function need(v) { if (v && v.readyState === 0 && !v._ld) { v._ld = 1; v.preload = "auto"; try { v.load(); } catch (e) {} } }
+  function prep(n) { E.forEach(function (e) { if (e.a === n) { need(e.v); if (e.v !== shown && e.v.readyState > 0) seek(e.v, 0); } if (e.b === n) { need(e.r); if (e.r && e.r !== shown && e.r.currentTime > 0.02) seek(e.r, 0); if (e.v !== shown && e.v.readyState > 0) seek(e.v, 1); } }); var be = backEdge(n); if (be) need(be.v); }
+  var rail = document.getElementById("rail"), RL = [null, "SALON", "01 FACE", "02 COLOR", "03 SMILE", "04 REPORT"];
+  if (rail) RL.forEach(function (t, i) { if (!t) return; var b = document.createElement("button"); b.dataset.i = i; b.innerHTML = "<i></i><span>" + t + "</span>"; b.addEventListener("click", function () { buzz(); goTo(i); }); rail.appendChild(b); });
+  function railTo(n) { if (rail) [].forEach.call(rail.children, function (b) { b.classList.toggle("to", +b.dataset.i === n); }); }
+  function paint() { var s = SC[cur]; if (rail) { rail.classList.toggle("off", cur === 0); [].forEach.call(rail.children, function (b) { b.classList.toggle("on", +b.dataset.i === cur); b.classList.remove("to"); }); } [].forEach.call(dots.children, function (d, k) { d.classList.toggle("on", k === cur); }); hint.textContent = s.hint || "";
+    cap.innerHTML = '<div class="row">' + (s.n ? "<span>" + s.n + " / 04</span>" : "") + "<span>" + s.en + "</span>" + (s.ct ? '<span class="chip ' + s.chip + '">' + s.ct + "</span>" : "") + "</div><h2>" + s.h + "</h2><p>" + s.ja + '</p><div class="btns"><button class="go" id="go">' + s.go + " ›</button>" + (cur > 1 && cur < N - 1 ? '<button class="nx" id="nx">次の診断へ ›</button>' : "") + (cur === 1 ? '<button class="nx" id="pv">‹ 入口へ</button>' : "") + "</div>";
     var g = document.getElementById("go"), nx = document.getElementById("nx"), pv = document.getElementById("pv"); if (g && cur < 2) g.addEventListener("click", function () { buzz(); next(); }); if (nx) nx.addEventListener("click", function () { buzz(); next(); }); if (pv) pv.addEventListener("click", function () { buzz(); prev(); });
     // タップできる印(その場面に見えている物の上)
     spots.innerHTML = ""; (s.spots || []).forEach(function (h) { var b = document.createElement("button"); b.className = "spot"; b.dataset.x = h[0]; b.dataset.y = h[1]; b.innerHTML = "<i></i><span>" + h[2] + "</span>"; b.addEventListener("click", function () { buzz(); goTo(h[3]); }); spots.appendChild(b); }); place();
@@ -159,17 +180,17 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
   function arrive(n) { stopPlay(); cur = n; mode = "idle"; mv = null; moving(false); paint(); prep(n); idle(n); }
   // 道を1本進む(goal 1= 前向き・映像を流す／0= 逆向き・コマを戻す)
   function begin(s, t0) { mv.e = s.e; mv.goal = s.goal; mv.t = t0 != null ? t0 : s.goal ? 0 : 1; var v = s.e.v, pv = null; stopPlay();
-    if (s.goal) pv = v; else if (t0 == null && s.e.r && s.e.r.readyState >= 2) pv = s.e.r;   // 戻る= 逆再生の映像を流す(無理な時はコマを戻す)
+    if (s.goal) pv = v; else if (t0 == null && s.e.r) pv = s.e.r;   // 戻る= 逆再生の映像を流す(無理な時はコマを戻す)
     mv.pv = pv; if (pv === v || !pv) seek(v, mv.t); else if (pv.currentTime > 0.02) { try { pv.currentTime = 0; } catch (e) {} }
     if (pv) { playing = pv; var p = pv.play(); if (p && p.catch) p.catch(function () { if (playing === pv) { playing = null; if (mv) mv.pv = null; } }); } }
-  function start(steps, t0) { if (!steps.length) return; mode = "move"; moving(true); var l = steps[steps.length - 1]; mv = { q: steps.slice(1), total: steps.length, done: 0, dest: l.goal ? l.e.b : l.e.a, stall: 0, pt: -1 }; begin(steps[0], t0); }
+  function start(steps, t0) { if (!steps.length) return; mode = "move"; moving(true); var l = steps[steps.length - 1]; mv = { q: steps.slice(1), total: steps.length, done: 0, dest: l.goal ? l.e.b : l.e.a, stall: 0, pt: -1 }; steps.forEach(function (s) { need(s.goal ? s.e.v : s.e.r); }); railTo(mv.dest); begin(steps[0], t0); }
   // 映像が動かせない端末・回線の時の逃げ道: 行き先の絵へふわっと切り替える(止まったままにしない)
   var still = document.getElementById("mS");
   function bail() { var n = mv.dest; still.src = "s" + n + ".jpg"; showEl(still); arrive(n); }
   function stepDone() { var n = mv.goal ? mv.e.b : mv.e.a; stopPlay(); mv.done++; if (mv.q.length) begin(mv.q.shift()); else arrive(n); }
   function goTo(i) { i = Math.max(0, Math.min(N - 1, i)); if (mode !== "idle" || i === cur) return; start(route(cur, i)); }
   function next() { var n = nextOf(cur); if (n >= 0) goTo(n); } function prev() { var b = backOf(cur); if (b >= 0) goTo(b); }
-  function unlock() { if (unlocked) return; unlocked = true; E.forEach(function (e) { var v = e.v; if (v === playing) return; var p = v.play(); if (p && p.then) p.then(function () { if (v !== playing) v.pause(); }).catch(function () {}); }); }   // iPhone: 最初のタッチで映像を使える状態にする
+  function unlock() { if (unlocked) return; unlocked = true; E.forEach(function (e) { var v = e.v; if (v === playing || v.readyState === 0) return; var p = v.play(); if (p && p.then) p.then(function () { if (v !== playing) v.pause(); }).catch(function () {}); }); }   // iPhone: 最初のタッチで映像を使える状態にする
   function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
   function ripple(x, y) { var r = frame.getBoundingClientRect(), e = document.createElement("i"); e.className = "rip"; e.style.left = (x - r.left) + "px"; e.style.top = (y - r.top) + "px"; frame.appendChild(e); setTimeout(function () { e.remove(); }, 700); }
   // 指: 引く=映像が指について動く(上へ=次の場所／下へ=戻る)／軽くタップ=次の場面へ
@@ -189,11 +210,11 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
   var lastT = performance.now(), mx = 0, my = 0, cx = 0, cy = 0;
   addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } });
   function tick(now) { requestAnimationFrame(tick); var dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
-    if (mode === "move" && mv) { var key = mv.done + mv.t; if (key === mv.pt) mv.stall += dt; else { mv.stall = 0; mv.pt = key; } if (mv.stall > 2.2) { bail(); return; }
+    if (mode === "move" && mv) { var key = mv.done + mv.t; if (key === mv.pt) mv.stall += dt; else { mv.stall = 0; mv.pt = key; } if (mv.stall > (mv.pv && mv.pv.readyState < 3 && !mv.pv.error ? 9 : 4)) { bail(); return; }
       var v = mv.e.v, multi = mv.total > 1, q, ez;
       if (mv.pv && playing === mv.pv) { var pv = mv.pv, f = Math.min(1, pv.currentTime / dur(pv)); mv.t = mv.goal ? f : 1 - f; q = (mv.done + f) / mv.total; ez = Math.sin(Math.PI * Math.min(1, Math.max(0, q)));
         pv.playbackRate = (multi ? 1.2 : mv.goal ? 0.75 : 1.0) + (multi ? 1.4 : mv.goal ? 0.85 : 1.1) * ez;   // 出だしと着く所はゆっくり、途中は速く(戻りは少し速め)
-        if (!pv.seeking && pv.readyState >= 2 && (pv.currentTime < 0.6 || shown === pv)) showEl(pv); if (pv.ended || f >= 0.992) stepDone(); }
+        if (!pv.seeking && pv.readyState >= 2 && (pv.currentTime < 2.5 || shown === pv)) showEl(pv); if (pv.ended || f >= 0.992) stepDone(); }
       else { var dir = mv.goal ? 1 : -1; q = (mv.done + (mv.goal ? mv.t : 1 - mv.t)) / mv.total; ez = Math.sin(Math.PI * Math.min(1, Math.max(0, q)));
         if (near(v, mv.t)) { showEl(v); mv.t = Math.max(0, Math.min(1, mv.t + dir * ((multi ? 0.5 : 0.3) + (multi ? 1.1 : 0.8) * ez) * dt)); } seek(v, mv.t);
         if ((mv.goal ? mv.t >= 1 : mv.t <= 0) && near(v, mv.t)) stepDone(); } }
