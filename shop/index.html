@@ -13,7 +13,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; backgrou
 body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
 .back { position: fixed; inset: -6%; background: url(s1.jpg) center / cover; filter: blur(28px) saturate(0.9); opacity: 0.75; }
 .frame { position: fixed; inset: 0; margin: auto; height: 100%; width: min(100%, calc(100vh * 0.72)); overflow: hidden; background: #e9e2d6; touch-action: none; }
-.m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.7s ease; pointer-events: none; }
+.m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transform: translate(var(--zx, 0), var(--zy, 0)) scale(var(--zs, 1)); will-change: transform; }
 .m.on { opacity: 1; }
 .veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(239, 233, 223, 0.78) 0, rgba(239, 233, 223, 0) 20%, rgba(239, 233, 223, 0) 56%, rgba(239, 233, 223, 0.9) 92%); transition: opacity 0.6s; }
 .frame.moving .veil { opacity: 0.35; }
@@ -36,6 +36,13 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 .nx { padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(28, 25, 21, 0.35); font: 600 11px var(--sans); letter-spacing: 0.18em; background: rgba(255, 255, 255, 0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .hint { position: absolute; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top)); text-align: center; font: 600 9px var(--sans); letter-spacing: 0.24em; color: var(--sub); z-index: 4; transition: opacity 0.5s; } .frame.moving .hint { opacity: 0; }
 .proto { position: fixed; left: 0; top: 46%; z-index: 20; transform: rotate(-90deg) translate(-50%, 0); transform-origin: 0 0; font: 600 8px var(--sans); letter-spacing: 0.3em; padding: 4px 10px; background: var(--ink); color: var(--bg); border-radius: 0 0 6px 6px; opacity: 0.55; white-space: nowrap; }
+#spots { position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity 0.45s; } .frame.moving #spots { opacity: 0; }
+.spot { position: absolute; translate: -50% -50%; pointer-events: auto; display: grid; justify-items: center; gap: 7px; padding: 10px; transition: scale 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); } .frame.moving .spot { pointer-events: none; }
+.spot i { display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.35); animation: pulse 2.2s ease-out infinite; }
+.spot span { font: 600 10px var(--sans); letter-spacing: 0.16em; padding: 5px 10px; border-radius: 999px; background: rgba(28, 25, 21, 0.78); color: #f4ecdf; white-space: nowrap; }
+.spot:active { scale: 0.86; } .go, .nx, .dots button { transition: scale 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), translate 0.12s; } .go:active, .nx:active { scale: 0.93; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7), 0 4px 14px rgba(0, 0, 0, 0.35); } 100% { box-shadow: 0 0 0 20px rgba(255, 255, 255, 0), 0 4px 14px rgba(0, 0, 0, 0.35); } }
+.rip { position: absolute; z-index: 6; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 1.5px solid #fff; pointer-events: none; animation: rip 0.65s ease-out forwards; } @keyframes rip { to { scale: 9; opacity: 0; } }
 @media (max-height: 700px) { .cap p { display: none; } }
 </style>
 </head>
@@ -44,12 +51,11 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 <div class="proto">DESIGN PROTOTYPE ・ 試作</div>
 <div class="frame" id="frame">
   <img class="m on" id="m0" src="s0.jpg" alt="">
-  <video class="m" id="m1" src="c1.mp4" muted playsinline preload="auto"></video>
-  <video class="m" id="m2" src="c2.mp4" muted playsinline preload="auto"></video>
-  <video class="m" id="m3" src="c3.mp4" muted playsinline preload="auto"></video>
-  <video class="m" id="m4" src="c4.mp4" muted playsinline preload="auto"></video>
-  <video class="m" id="m5" src="c5.mp4" muted playsinline preload="auto"></video>
-  <img class="m" id="p1" src="s1.jpg" alt=""><img class="m" id="p2" src="s2.jpg" alt=""><img class="m" id="p3" src="s3.jpg" alt=""><img class="m" id="p4" src="s4.jpg" alt=""><img class="m" id="p5" src="s5.jpg" alt="">
+  <video class="m" id="m1" src="c1.mp4" poster="f1.jpg" muted playsinline preload="auto"></video>
+  <video class="m" id="m2" src="c2.mp4" poster="f2.jpg" muted playsinline preload="auto"></video>
+  <video class="m" id="m3" src="c3.mp4" poster="f3.jpg" muted playsinline preload="auto"></video>
+  <video class="m" id="m4" src="c4.mp4" poster="f4.jpg" muted playsinline preload="auto"></video>
+  <video class="m" id="m5" src="c5.mp4" poster="f5.jpg" muted playsinline preload="auto"></video>
   <div class="veil"></div>
   <canvas id="gl"></canvas>
   <div class="top"><div class="logo">APDL<small>PERSONAL DESIGN LOGIC</small></div><div class="sp"></div>
@@ -58,6 +64,7 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
       <button aria-label="English"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#012169"/><path d="M0 0L30 30M30 0L0 30" stroke="#fff" stroke-width="5"/><path d="M0 0L30 30M30 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M15 0V30M0 15H30" stroke="#fff" stroke-width="9"/><path d="M15 0V30M0 15H30" stroke="#c8102e" stroke-width="5"/></svg></button>
       <button aria-label="ไทย"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#a51931"/><rect y="5" width="30" height="20" fill="#f4f5f8"/><rect y="10" width="30" height="10" fill="#2d2a4a"/></svg></button>
     </div></div>
+  <div id="spots"></div>
   <div class="hint" id="hint"></div>
   <div class="dots" id="dots"></div>
   <div class="cap" id="cap"></div>
@@ -67,37 +74,71 @@ body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: anti
 <script>
 (function () {
   var SC = [
-    { en: "WELCOME", h: "A more beautiful you,<br><em>by design.</em>", ja: "ようこそ APDL へ。扉の向こうで、あなたをいちばん美しく見せるデザインを見つけます。", go: "入店する", hint: "" },
-    { en: "APDL SALON", h: "Your <em>design</em><br>starts here.", ja: "顔立ち・色・笑顔。3つの診断を、店内を進みながら順番に行います。", go: "診断をはじめる", hint: "上に払う／「次へ」で店内を進む" },
+    { en: "WELCOME", h: "A more beautiful you,<br><em>by design.</em>", ja: "ようこそ APDL へ。扉の向こうで、あなたをいちばん美しく見せるデザインを見つけます。", go: "入店する", hint: "扉をタップ", spots: [[0.63, 0.5, "入店する", 1]] },
+    { en: "APDL SALON", h: "Your <em>design</em><br>starts here.", ja: "顔立ち・色・笑顔。3つの診断を、店内を進みながら順番に行います。", go: "診断をはじめる", hint: "行きたい場所をタップ ・ 指で引くと店内を進む", spots: [[0.82, 0.36, "01 顔タイプ", 2], [0.1, 0.42, "02 カラー", 3], [0.6, 0.26, "03 スマイル", 4], [0.42, 0.47, "04 レポート", 5]] },
     { n: "01", en: "FACE TYPE", h: "Face <em>Type</em>", ja: "鏡の前で、輪郭とパーツを測り、あなたの顔立ちの傾向を読み解きます。", chip: "done", ct: "完了", go: "結果を見る", hint: "立体は掴んで回せます" },
     { n: "02", en: "PERSONAL COLOR", h: "Personal <em>Color</em>", ja: "窓辺の布を当て替えて、あなたを最も美しく見せる色を見つけます。", chip: "next", ct: "次はここ", go: "診断を始める", hint: "" },
     { n: "03", en: "SMILE", h: "<em>Smile</em>", ja: "真顔から笑顔への変化を撮り、笑顔の魅せ方を読み解きます。", chip: "", ct: "未実施", go: "診断を始める", hint: "" },
     { n: "04", en: "APDL FULL ・ REPORT", h: "Your <em>Report</em>", ja: "3つの結果を1冊に。日本語・English・ไทย で発行し、PDF でお渡しします。", chip: "", ct: "発行前", go: "レポートを見る", hint: "" } ];
-  var N = SC.length, frame = document.getElementById("frame"), cap = document.getElementById("cap"), dots = document.getElementById("dots"), hint = document.getElementById("hint"), M = [], cur = 0, busy = false;
-  for (var i = 0; i < N; i++) M.push(document.getElementById("m" + i));
-  SC.forEach(function (s, i) { var b = document.createElement("button"); b.setAttribute("aria-label", s.en); b.addEventListener("click", function () { jump(i); }); dots.appendChild(b); });
-  var P = [M[0]]; for (var j = 1; j < N; j++) P.push(document.getElementById("p" + j));
-  // 場面の絵: 進む時は映像(el= video)、飛ぶ・戻る時はその場面の写真(確実に出る)
-  function showEl(el) { M.concat(P).forEach(function (m) { m.classList.toggle("on", m === el); }); } function show(i) { showEl(M[i]); }
+  // ── 移動の仕組み ──
+  // 店内の道のり= pos(0〜5 の連続した値)。pos が k-1〜k の間は映像 k の中の位置。映像どうしは最後のコマと最初のコマが同じ絵なので、1本の道としてつながる。
+  // 指で引く= pos が指について動く(映像が前後に動く)／離す= 近い場面へ滑って止まる／タップ・「次へ」= 次の場面へ映像が流れる／印をタップ= その場所へ進む
+  var N = SC.length, frame = document.getElementById("frame"), cap = document.getElementById("cap"), dots = document.getElementById("dots"), hint = document.getElementById("hint"), spots = document.getElementById("spots"), V = [null], img0 = document.getElementById("m0");
+  for (var i = 1; i < N; i++) V.push(document.getElementById("m" + i));
+  var pos = 0, cur = 0, target = 0, mode = "idle" /* idle | play(映像をそのまま流す) | glide(滑って移動) | drag */, playing = null, shown = img0, speed = 1, unlocked = false;
+  SC.forEach(function (s, i) { var b = document.createElement("button"); b.setAttribute("aria-label", s.en); b.addEventListener("click", function () { buzz(); goTo(i); }); dots.appendChild(b); });
+  function dur(k) { return V[k].duration || 5.04; }
+  function showEl(el) { if (shown === el) return; var old = shown; shown = el; el.style.zIndex = 2; el.classList.add("on"); if (old) { old.style.zIndex = 1; setTimeout(function () { if (shown !== old) old.classList.remove("on"); }, 260); } }
+  // pos の位置の絵を出す(映像を流している間は映像に任せる)
+  function render() { if (pos <= 0.0005) { showEl(img0); return; } var k = Math.min(N - 1, Math.max(1, Math.ceil(pos - 1e-6))), v = V[k], t = Math.min(dur(k) - 0.04, Math.max(0, (pos - (k - 1)) * dur(k)));
+    if (mode !== "play") { if (!v.seeking && Math.abs(v.currentTime - t) > 0.012) { try { v.currentTime = t; } catch (e) {} } } if (v.readyState >= 2) showEl(v); }
   function paint() { var s = SC[cur]; [].forEach.call(dots.children, function (d, k) { d.classList.toggle("on", k === cur); }); hint.textContent = s.hint || "";
     cap.innerHTML = '<div class="row">' + (s.n ? "<span>" + s.n + " / 04</span>" : "") + "<span>" + s.en + "</span>" + (s.ct ? '<span class="chip ' + s.chip + '">' + s.ct + "</span>" : "") + "</div><h2>" + s.h + "</h2><p>" + s.ja + '</p><div class="btns"><button class="go" id="go">' + s.go + " →</button>" + (cur > 1 && cur < N - 1 ? '<button class="nx" id="nx">次へ ›</button>' : "") + (cur > 0 ? '<button class="nx" id="pv">‹ 戻る</button>' : "") + "</div>";
-    var g = document.getElementById("go"), nx = document.getElementById("nx"), pv = document.getElementById("pv"); if (g && cur < 2) g.addEventListener("click", next); if (nx) nx.addEventListener("click", next); if (pv) pv.addEventListener("click", prev);
+    var g = document.getElementById("go"), nx = document.getElementById("nx"), pv = document.getElementById("pv"); if (g && cur < 2) g.addEventListener("click", function () { buzz(); next(); }); if (nx) nx.addEventListener("click", function () { buzz(); next(); }); if (pv) pv.addEventListener("click", function () { buzz(); prev(); });
+    // タップできる印(その場面に見えている物の上)
+    spots.innerHTML = ""; (s.spots || []).forEach(function (h) { var b = document.createElement("button"); b.className = "spot"; b.dataset.x = h[0]; b.dataset.y = h[1]; b.innerHTML = "<i></i><span>" + h[2] + "</span>"; b.addEventListener("click", function () { buzz(); goTo(h[3]); }); spots.appendChild(b); }); place();
     window.dispatchEvent(new CustomEvent("scene", { detail: cur })); }
-  function settle(i) { cur = i; busy = false; frame.classList.remove("moving"); paint(); }
-  function next() { if (busy || cur >= N - 1) return; var v = M[cur + 1], to = cur + 1; busy = true; frame.classList.add("moving"); window.dispatchEvent(new CustomEvent("scene", { detail: -1 }));
-    try { v.currentTime = 0; } catch (e) {} show(to); var done = false, fin = function () { if (done) return; done = true; v.removeEventListener("ended", fin); settle(to); };
-    v.addEventListener("ended", fin); var p = v.play(); if (p && p.catch) p.catch(function () { end(v); fin(); }); setTimeout(fin, 9000); }
-  // 映像を「着いた所(最後のコマ)」で止める。コマが出てから cb(場面を飛ばした時に、動き出しの絵が見えないように)
-  function end(v, cb) { var done = false, f = function () { if (done) return; done = true; v.removeEventListener("seeked", f); if (cb) cb(); }; try { v.pause(); if (v.duration) { v.addEventListener("seeked", f); v.currentTime = Math.max(0, v.duration - 0.05); setTimeout(f, 1500); return; } } catch (e) {} f(); }
-  function jump(i) { if (busy || i === cur) return; if (i === cur + 1) return next(); busy = true; frame.classList.add("moving"); window.dispatchEvent(new CustomEvent("scene", { detail: -1 })); showEl(P[i]); setTimeout(function () { settle(i); }, 750); }
-  function prev() { if (cur > 0) jump(cur - 1); }
-  // 操作: 上/左に払う=次へ・下/右に払う=戻る・ホイール・矢印キー
-  var st = null; frame.addEventListener("pointerdown", function (e) { if (e.target.closest("button") || e.target.id === "gl") return; st = { x: e.clientX, y: e.clientY }; });
-  addEventListener("pointerup", function (e) { if (!st) return; var dx = e.clientX - st.x, dy = e.clientY - st.y; st = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return; if (Math.abs(dy) > Math.abs(dx) ? dy < 0 : dx < 0) next(); else prev(); });
-  var wt = 0; addEventListener("wheel", function (e) { var now = Date.now(); if (now - wt < 900) return; wt = now; if (e.deltaY > 0) next(); else prev(); }, { passive: true });
+  // 印の位置: 映像(9:16)が枠いっぱいに広がった時の、絵の中の場所に合わせる
+  function place() { var w = frame.clientWidth, h = frame.clientHeight, k = Math.max(w / 720, h / 1280), ox = (w - 720 * k) / 2, oy = (h - 1280 * k) / 2; [].forEach.call(spots.children, function (b) { b.style.left = (ox + b.dataset.x * 720 * k) + "px"; b.style.top = (oy + b.dataset.y * 1280 * k) + "px"; }); }
+  addEventListener("resize", place);
+  function moving(on) { if (frame.classList.contains("moving") === on) return; frame.classList.toggle("moving", on); if (on) window.dispatchEvent(new CustomEvent("scene", { detail: -1 })); }
+  function arrive(i) { stopPlay(); pos = target = i; mode = "idle"; cur = i; render(); moving(false); paint(); }
+  function stopPlay() { if (playing) { try { playing.pause(); playing.playbackRate = 1; } catch (e) {} playing = null; } }
+  // 1つ先へ: 映像をそのまま流す(いちばん滑らか)。出だしと着く所はゆっくり
+  // 前へ進む時は、いつも映像をそのまま流す(コマ送りより滑らか)。何場面も先なら、映像を順につないで速めに流す
+  var seg = 0, from = 0;
+  function playSeg() { seg = Math.min(N - 1, Math.floor(pos + 1e-6) + 1); var v = V[seg]; stopPlay(); playing = v; try { v.currentTime = Math.max(0, (pos - (seg - 1)) * dur(seg)); } catch (e) {} showEl(v); var p = v.play(); if (p && p.catch) p.catch(function () { if (playing === v) { playing = null; mode = "glide"; speed = 0.45; } }); }
+  function playTo(to) { mode = "play"; target = to; from = pos; moving(true); playSeg(); }
+  function goTo(i) { i = Math.max(0, Math.min(N - 1, i)); if (mode === "play" || mode === "glide") { if (i === target) return; stopPlay(); } if (i === cur && Math.abs(pos - i) < 0.01) return;
+    if (i > pos + 0.01) return playTo(i); stopPlay(); target = i; mode = "glide"; speed = Math.max(0.6, Math.min(1.5, Math.abs(i - pos) / 2.2)); moving(true); }
+  function next() { goTo((mode === "idle" ? cur : target) + 1); } function prev() { goTo((mode === "idle" ? cur : target) - 1); }
+  function unlock() { if (unlocked) return; unlocked = true; V.forEach(function (v) { if (!v || v === playing) return; var p = v.play(); if (p && p.then) p.then(function () { if (v !== playing) v.pause(); }).catch(function () {}); }); }   // iPhone: 最初のタッチで映像を使える状態にする
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+  function ripple(x, y) { var r = frame.getBoundingClientRect(), e = document.createElement("i"); e.className = "rip"; e.style.left = (x - r.left) + "px"; e.style.top = (y - r.top) + "px"; frame.appendChild(e); setTimeout(function () { e.remove(); }, 700); }
+  // 指: 引く=映像が指について前後に動く／軽くタップ=次の場面へ
+  var st = null;
+  frame.addEventListener("pointerdown", function (e) { unlock(); if (e.target.closest("button") || e.target.id === "gl") return; st = { x: e.clientX, y: e.clientY, p: pos, t: performance.now(), drag: false, ly: e.clientY, lt: performance.now(), vy: 0 }; });
+  addEventListener("pointermove", function (e) { if (!st) return; var dy = e.clientY - st.y, dx = e.clientX - st.x, now = performance.now(); if (!st.drag && Math.max(Math.abs(dy), Math.abs(dx)) > 9) { st.drag = true; stopPlay(); st.p = pos; st.y = e.clientY; st.x = e.clientX; dy = dx = 0; mode = "drag"; moving(true); }
+    if (!st.drag) return; var d = Math.abs(dy) >= Math.abs(dx) ? -dy : -dx, base = Math.round(st.p); pos = Math.max(Math.max(0, base - 1), Math.min(Math.min(N - 1, base + 1), st.p + d / (frame.clientHeight * 0.5)));
+    if (now - st.lt > 16) { st.vy = (e.clientY - st.ly) / (now - st.lt); st.ly = e.clientY; st.lt = now; } });
+  function up(e) { if (!st) return; var s = st; st = null; if (!s.drag) { if (performance.now() - s.t < 450) { ripple(e.clientX, e.clientY); buzz(); if (cur < N - 1 || mode !== "idle") next(); } return; }
+    var base = Math.round(s.p), d = pos - s.p, to = d > 0.22 || s.vy < -0.5 ? Math.ceil(pos - 1e-6) : d < -0.22 || s.vy > 0.5 ? Math.floor(pos + 1e-6) : base; to = Math.max(0, Math.min(N - 1, to)); if (to > pos + 0.01) return playTo(to); target = to; mode = "glide"; speed = 0.7; }
+  addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  var wt = 0; addEventListener("wheel", function (e) { var now = Date.now(); if (now - wt < 700) return; wt = now; if (e.deltaY > 0) next(); else prev(); }, { passive: true });
   addEventListener("keydown", function (e) { if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === " ") next(); if (e.key === "ArrowUp" || e.key === "ArrowLeft") prev(); });
   [].forEach.call(document.querySelectorAll(".flags button"), function (b) { b.addEventListener("click", function () { [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); }); }); });
-  window.__go = jump; window.__next = next; window.__st = function () { return { cur: cur, busy: busy }; };
+  var lastT = performance.now(), mx = 0, my = 0, cx = 0, cy = 0;
+  addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } });
+  function tick(now) { requestAnimationFrame(tick); var dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    if (mode === "play" && playing) { var f = playing.currentTime / dur(seg), len = Math.max(0.2, target - from); pos = seg - 1 + Math.min(1, f); var q = Math.min(1, Math.max(0, (pos - from) / len));
+      playing.playbackRate = (len > 1.2 ? 1.25 : 0.75) + (len > 1.2 ? 1.5 : 0.85) * Math.sin(Math.PI * q);   // 出だしと着く所はゆっくり、途中は速く
+      if (playing.ended || f >= 0.992) { if (seg >= target) arrive(target); else { pos = seg; playSeg(); } } }
+    else if (mode === "glide") { var d = target - pos, step = (Math.abs(d) < 0.18 ? Math.max(0.12, Math.abs(d) / 0.18) : 1) * speed * dt; if (Math.abs(d) <= step || Math.abs(d) < 0.004) arrive(target); else { pos += Math.sign(d) * step; render(); } }
+    else if (mode === "drag") render();
+    // 止まっている時も、絵がゆっくり呼吸する(静止画に見せない)＋マウスに合わせて少し動く
+    cx += (mx - cx) * 0.05; cy += (my - cy) * 0.05; var br = mode === "idle" ? 1.018 + Math.sin(now / 2600) * 0.008 : 1.01; frame.style.setProperty("--zs", br.toFixed(4)); frame.style.setProperty("--zx", (-cx * 10).toFixed(2) + "px"); frame.style.setProperty("--zy", (-cy * 8).toFixed(2) + "px"); }
+  requestAnimationFrame(tick);
+  window.__go = goTo; window.__next = next; window.__st = function () { return { cur: cur, pos: +pos.toFixed(3), mode: mode, shown: shown && shown.id }; };
   paint();
 
   // 01 顔タイプの場面: 鏡の前に、実写の質感の人物(3D)が浮かぶ。掴んで回せる
